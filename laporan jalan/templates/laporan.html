@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Jalan Rusak</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #1a1a1a;
+            border: 3px solid #ffc107;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(255, 193, 7, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Corner Tape Effect */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50px;
+            height: 50px;
+            background: repeating-linear-gradient(
+                45deg, #ffc107, #ffc107 8px, #1a1a1a 8px, #1a1a1a 16px
+            );
+            border-radius: 0 0 100% 0;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 50px;
+            height: 50px;
+            background: repeating-linear-gradient(
+                -45deg, #ffc107, #ffc107 8px, #1a1a1a 8px, #1a1a1a 16px
+            );
+            border-radius: 100% 0 0 0;
+        }
+
+        h2 {
+            font-family: 'Black Ops One', cursive;
+            color: #ffc107;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            text-shadow: 0 0 15px rgba(255, 193, 7, 0.5);
+            letter-spacing: 2px;
+        }
+
+        h2 i { margin-right: 10px; }
+
+        .warning-stripe {
+            height: 8px;
+            background: repeating-linear-gradient(
+                45deg, #ffc107, #ffc107 10px, #1a1a1a 10px, #1a1a1a 20px
+            );
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ffc107;
+            transition: 0.3s;
+            z-index: 1;
+        }
+
+        .input-group textarea + i { top: 20px; }
+
+        input, textarea {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            background: #252525;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        textarea { height: 100px; resize: none; }
+
+        input:focus, textarea:focus {
+            border-color: #ffc107;
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.3);
+            outline: none;
+        }
+
+        input:focus + i, textarea:focus + i { transform: translateY(-50%) scale(1.2); }
+
+        input::placeholder, textarea::placeholder { color: #666; }
+
+        /* File Upload Area */
+        .file-area {
+            border: 3px dashed #ffc107;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.4s ease;
+            position: relative;
+            background: #252525;
+        }
+
+        .file-area:hover { background: rgba(255, 193, 7, 0.1); transform: scale(1.02); }
+
+        .file-area input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-icon { font-size: 2.5rem; color: #ffc107; margin-bottom: 10px; transition: 0.3s; }
+
+        .file-area:hover .file-upload-icon { transform: translateY(-5px) rotate(10deg); }
+
+        .file-upload-text { color: #888; font-size: 0.95rem; font-weight: 600; transition: 0.3s; }
+
+        .file-area:hover .file-upload-text { color: #ffc107; }
+
+        /* File Uploaded State */
+        .file-uploaded {
+            display: none;
+            border: 3px solid #22c55e;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(34, 197, 94, 0.1);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .file-uploaded.show { display: block; }
+
+        .file-uploaded-icon { font-size: 3rem; color: #22c55e; margin-bottom: 10px; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .file-uploaded-text { color: #22c55e; font-weight: 700; font-size: 1.1rem; text-transform: uppercase; }
+
+        .file-uploaded-name { color: #888; font-size: 0.85rem; margin-top: 5px; }
+
+        .btn-remove-file {
+            margin-top: 12px;
+            background: transparent;
+            border: 2px solid #ef4444;
+            color: #ef4444;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-remove-file:hover { background: #ef4444; color: #fff; }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Black Ops One', cursive;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .btn-location {
+            background: transparent;
+            border: 2px solid #ffc107;
+            color: #ffc107;
+        }
+
+        .btn-location:hover { background: #ffc107; color: #1a1a1a; box-shadow: 0 0 25px rgba(255, 193, 7, 0.5); }
+
+        .btn-location.active { background: #ffc107; color: #1a1a1a; }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #ffc107, #ffb300);
+            color: #1a1a1a;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(255, 193, 7, 0.4);
+        }
+
+        .btn-submit:hover { transform: scale(1.02); box-shadow: 0 8px 30px rgba(255, 193, 7, 0.6); }
+
+        .btn-submit.loading { pointer-events: none; }
+
+        .btn-submit.loading .btn-text { opacity: 0; }
+
+        .btn-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: #1a1a1a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Success Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: #1a1a1a;
+            border: 3px solid #22c55e;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 350px;
+            transform: scale(0.8) translateY(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 50px rgba(34, 197, 94, 0.3);
+        }
+
+        .modal-overlay.show .modal-content { transform: scale(1) translateY(0); }
+
+        .modal-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5rem;
+            color: #22c55e;
+            animation: bounce 1s ease infinite;
+            border: 3px solid #22c55e;
+        }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .modal-content h3 {
+            font-family: 'Black Ops One', cursive;
+            color: #22c55e;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .modal-content p { color: #888; font-size: 0.95rem; margin-bottom: 25px; line-height: 1.6; }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 10px;
+            font-family: 'Black Ops One', cursive;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .modal-btn:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(34, 197, 94, 0.5); }
+
+        @media (max-width: 480px) {
+            .card { padding: 25px 20px; }
+            h2 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2><i class="fas fa-exclamation-triangle"></i> PERHATIAN!</h2>
+    
+    <div class="warning-stripe"></div>
+    
+    <form id="reportForm">
+        <div class="input-group">
+            <input type="text" name="nama" placeholder="Nama Pelapor" required>
+            <i class="fas fa-user"></i>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" name="lokasi" placeholder="Lokasi Jalan Rusak" required>
+            <i class="fas fa-map-marker-alt"></i>
+        </div>
+        
+        <div class="input-group">
+            <textarea name="deskripsi" placeholder="Deskripsi kerusakan jalan..." required></textarea>
+            <i class="fas fa-pen" style="top: 20px;"></i>
+        </div>
+
+        <div class="file-area" id="fileArea">
+            <i class="fas fa-camera file-upload-icon"></i>
+            <span class="file-upload-text">Klik untuk upload foto jalan</span>
+            <input type="file" name="foto" id="fotoInput" accept="image/*" required>
+        </div>
+
+        <div class="file-uploaded" id="fileUploaded">
+            <i class="fas fa-check-circle file-uploaded-icon"></i>
+            <div class="file-uploaded-text">✓ Foto Terkirim</div>
+            <div class="file-uploaded-name" id="fileName">foto.jpg</div>
+            <button type="button" class="btn-remove-file" onclick="removeFile()">
+                <i class="fas fa-times"></i> Hapus
+            </button>
+        </div>
+
+        <button type="button" class="btn btn-location" id="btnLocation" onclick="getLocation()">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>GET LOCATION</span>
+        </button>
+        
+        <input type="hidden" name="latitude" id="lat">
+        <input type="hidden" name="longitude" id="lng">
+
+        <button type="submit" class="btn btn-submit" id="btnSubmit">
+            <span class="btn-text"><i class="fas fa-paper-plane"></i> KIRIM LAPORAN</span>
+        </button>
+    </form>
+</div>
+
+<div class="modal-overlay" id="successModal">
+    <div class="modal-content">
+        <div class="modal-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h3>LAPORAN TERKIRIM!</h3>
+        <p>Terima kasih telah melaporkan.<br>Tim kami akan segera menindaklanjuti.</p>
+        <button class="modal-btn" onclick="closeModal()">
+            <i class="fas fa-check"></i> OK
+        </button>
+    </div>
+</div>
+
+<script>
+    var fotoInput = document.getElementById("fotoInput");
+    var fileArea = document.getElementById("fileArea");
+    var fileUploaded = document.getElementById("fileUploaded");
+    var fileName = document.getElementById("fileName");
+
+    fotoInput.addEventListener("change", function(e) {
+        if (e.target.files.length > 0) {
+            var file = e.target.files[0];
+            fileName.textContent = file.name;
+            fileArea.style.display = "none";
+            fileUploaded.classList.add("show");
+        }
+    });
+
+    function removeFile() {
+        fotoInput.value = "";
+        fileUploaded.classList.remove("show");
+        fileArea.style.display = "block";
+    }
+
+    function getLocation() {
+        var btn = document.getElementById("btnLocation");
+        if (navigator.geolocation) {
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span> MENCARI...</span>';
+            btn.classList.add("active");
+            
+            navigator.geolocation.getCurrentPosition(function(p) {
+                document.getElementById("lat").value = p.coords.latitude;
+                document.getElementById("lng").value = p.coords.longitude;
+                btn.innerHTML = '<i class="fas fa-check"></i><span> ✓ DITEMUKAN</span>';
+            }, function() {
+                btn.innerHTML = '<i class="fas fa-times"></i><span> GAGAL</span>';
+                setTimeout(function() {
+                    btn.innerHTML = '<i class="fas fa-map-marker-alt"></i><span> GET LOCATION</span>';
+                }, 2000);
+            });
+        } else {
+            alert("Browser tidak mendukung geolocation.");
+        }
+    }
+
+    document.getElementById("reportForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        var btnSubmit = document.getElementById("btnSubmit");
+        btnSubmit.classList.add("loading");
+        
+        setTimeout(function() {
+            btnSubmit.classList.remove("loading");
+            document.getElementById("successModal").classList.add("show");
+        }, 1500);
+    });
+
+    function closeModal() {
+        document.getElementById("successModal").classList.remove("show");
+        document.getElementById("reportForm").reset();
+        removeFile();
+    }
+</script>
+
+</body>
+</html>
